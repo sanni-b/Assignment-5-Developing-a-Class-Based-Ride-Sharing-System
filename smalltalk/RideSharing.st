@@ -19,6 +19,7 @@ id: anId pickup: p dropoff: d distance: dist
 ! !
 
 
+
 !Ride class methodsFor: 'formatting'!
 
 formatDecimal: aNumber
