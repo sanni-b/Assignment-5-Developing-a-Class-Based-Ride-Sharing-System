@@ -1,0 +1,22 @@
+=== Ride Sharing System (GNU Smalltalk) ===
+
+Polymorphic fare and rideDetails over mixed ride types:
+  [Ride] ID: R-100 | Main St -> Airport | distance: 12.00 mi | fare: $15.00
+  [StandardRide] ID: R-201 | Campus -> Downtown | distance: 5.50 mi | fare: $7.70
+  [PremiumRide] ID: R-302 | Hotel -> Convention Ctr | distance: 8.00 mi | fare: $25.50 (includes booking fee)
+  [StandardRide] ID: R-204 | Mall -> Suburb | distance: 15.20 mi | fare: $21.28
+
+--- Driver (encapsulated assignedRides) ---
+Driver ID: D-42 | Name: Alex Morgan | Rating: 4.85 | Completed rides: 2
+  Assigned / completed ride log:
+  [StandardRide] ID: R-201 | Campus -> Downtown | distance: 5.50 mi | fare: $7.70
+  [PremiumRide] ID: R-302 | Hotel -> Convention Ctr | distance: 8.00 mi | fare: $25.50 (includes booking fee)
+
+--- Rider (encapsulated requestedRides) ---
+Rider ID: U-7 | Name: Jordan Lee
+  Requested ride history (3):
+  [Ride] ID: R-100 | Main St -> Airport | distance: 12.00 mi | fare: $15.00
+  [StandardRide] ID: R-201 | Campus -> Downtown | distance: 5.50 mi | fare: $7.70
+  [StandardRide] ID: R-204 | Mall -> Suburb | distance: 15.20 mi | fare: $21.28
+
+Done.
