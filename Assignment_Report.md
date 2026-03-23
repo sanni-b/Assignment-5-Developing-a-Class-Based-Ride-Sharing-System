@@ -1,56 +1,88 @@
-# Object-Oriented Principles in a Class-Based Ride Sharing System
+<!-- 
+  APA 7 student paper — apply in Word or Google Docs before PDF submission:
+  • Margins 1 inch (2.54 cm); Times New Roman 12 pt; double-space entire document.
+  • Title page: title bold and centered (use the title below); next lines centered: author, affiliation, course number and title, instructor, due date.
+  • First page of body: do not repeat the full title unless your instructor requires it; begin with the opening paragraph.
+  • Level 1 headings: bold, centered, title case (e.g., Encapsulation).
+  • Level 2 headings: bold, flush left, title case (e.g., C++ Implementation).
+  • First line of each paragraph: 0.5 inch indent (except abstract block if used, and block quotes).
+  • References: new page, “References” centered bold; hanging indent 0.5 inch per entry.
+  • Insert screenshots in the appendix per the list at the end; add your public GitHub URL on the title page.
+-->
 
-**Student Name**  
-**Department / Institution**  
-**Course Number and Name**  
-**Instructor Name**  
-**Assignment Due Date**
+**Title page (center all lines below in Word; title in bold):**
 
-**GitHub repository:** REPLACE_WITH_YOUR_PUBLIC_REPO_URL
+Object-Oriented Principles in a Class-Based Ride Sharing System: C++ and GNU Smalltalk
+
+Student Name  
+Department, Institution  
+Course Number and Title  
+Instructor Name  
+Due Date  
+GitHub repository: *Replace with your public repository URL*
 
 ---
 
-## Introduction
+This assignment implements the same ride-sharing domain in C++ and in GNU Smalltalk. The design includes a base `Ride` class, subclasses `StandardRide` and `PremiumRide`, a `Driver` who accumulates completed rides, and a `Rider` who accumulates requested rides. The program demonstrates three object-oriented principles—encapsulation, inheritance, and polymorphism—in both languages. The following sections explain how each principle appears in each implementation.
 
-This report summarizes how encapsulation, inheritance, and polymorphism appear in two implementations of the same ride-sharing model: one in C++ (compiled, nominal typing with explicit inheritance) and one in Smalltalk (dynamic dispatch and message passing). Both versions provide a base `Ride` type, derived `StandardRide` and `PremiumRide` types, a `Driver` that records completed rides, and a `Rider` that records requested rides, and both iterate over a heterogeneous collection of rides while calling `fare` and `rideDetails` polymorphically.
+**Encapsulation**
 
-## Encapsulation
+**C++ Implementation**
 
-*C++.* State is grouped into classes with controlled visibility. `Driver` and `Rider` keep their ride collections in `private` `std::vector<std::shared_ptr<Ride>>` fields so external code cannot alter lists except through `addRide` / `requestRide`. `Ride` exposes core data through accessors where appropriate while subclasses still use `protected` fields shared with the hierarchy. This matches the requirement that `assignedRides` and `requestedRides` are not public.
+Encapsulation is expressed through access specifiers and class boundaries. In this project, `Driver` and `Rider` store their ride histories in `private` members of type `std::vector<std::shared_ptr<Ride>>`. Outside code cannot append or remove rides directly; it must use `addRide` and `requestRide`, which keeps the collections consistent with the class’s intent. The `Ride` hierarchy uses `protected` fields for identifiers, locations, distance, and the stored fare amount (`fareAmount`) so subclasses can participate in pricing without exposing that state publicly. Public accessors expose only what callers need for reporting. This design satisfies the requirement that assigned and requested ride lists are not publicly mutable fields.
 
-*Smalltalk.* Instance variables are private to the instance; only methods can read or mutate them. `Driver` and `Rider` expose `addRide:` / `requestRide:` and printing behavior (`getDriverInfo`, `viewRides`) without publishing the underlying `OrderedCollection`, so encapsulation is enforced by the object model rather than by access keywords.
+**GNU Smalltalk Implementation**
 
-## Inheritance
+Smalltalk encapsulates state by making instance variables accessible only through messages. The collections inside `Driver` and `Rider` are not part of the object’s external protocol: clients use `addRide:`, `requestRide:`, `getDriverInfo`, and `viewRides` instead of reaching into an `OrderedCollection`. There are no `public` or `private` keywords; privacy is a consequence of the language rule that only the object’s methods may touch its instance variables. That achieves the same encapsulation goal as the C++ version with a different mechanism.
 
-*C++.* `StandardRide` and `PremiumRide` publicly inherit from `Ride`, reuse its identity and location fields, and override `fare` and `rideDetails`. The base class supplies a default fare rule; subclasses replace it with type-specific rates (and a booking fee for premium).
+**Inheritance**
 
-*Smalltalk.* `StandardRide` and `PremiumRide` are declared as subclasses of `Ride` with empty extra state. They override the same selectors (`fare`, `rideDetails`) so shared initialization (`initializeId:pickup:dropoff:distance:`) lives in the superclass while pricing rules specialize in each subclass.
+**C++ Implementation**
 
-## Polymorphism
+Inheritance models the “is-a” relationship between ride types. `StandardRide` and `PremiumRide` publicly derive from `Ride`. They inherit data layout and shared behavior (construction and shared attributes) while overriding `fare()` and `rideDetails()` to apply standard versus premium pricing rules—for example, a higher per-mile rate and a flat booking fee in `PremiumRide`. The superclass provides a default fare computation so a generic `Ride` instance remains meaningful in the polymorphic collection.
 
-*C++.* The program stores `std::shared_ptr<Ride>` in a `std::vector` and calls `fare()` and `rideDetails()` on each element. Virtual functions in `Ride` ensure the correct subclass implementation runs at runtime despite the static type of the pointer.
+**GNU Smalltalk Implementation**
 
-*Smalltalk.* An `OrderedCollection` holds instances of `Ride`, `StandardRide`, and `PremiumRide`. Sending `fare` and `rideDetails` to each element uses dynamic binding: the receiver’s class determines which method runs, with no explicit type tests in the demo loop.
+`StandardRide` and `PremiumRide` are defined as subclasses of `Ride` with no additional instance variables. They inherit initialization (`initializeId:pickup:dropoff:distance:`) and override the `fare` and `rideDetails` methods. Specialized pricing lives in the subclass methods, while common identity and route data remain in the superclass. This mirrors the C++ hierarchy and shows inheritance as shared structure plus selective replacement of behavior.
 
-## Conclusion
+**Polymorphism**
 
-The two languages express the same OOP ideas with different mechanisms: C++ combines classes, access control, and virtual functions; Smalltalk relies on message passing and subclass method lookup. Both meet the assignment’s requirement to combine encapsulation (private ride lists and object-local state), inheritance (specialized ride types), and polymorphism (uniform treatment of mixed rides).
+**C++ Implementation**
 
-## References
+Polymorphism relies on virtual functions and pointers or smart pointers to a base type. The demonstration stores multiple ride objects in a `std::vector<std::shared_ptr<Ride>>`. The static type of each element is `Ride`, but the dynamic type may be `Ride`, `StandardRide`, or `PremiumRide`. Calling `fare()` and `rideDetails()` on each element dispatches to the correct override at run time. No `switch` on ride type is required in the main loop, which is the intended effect of subtype polymorphism.
+
+**GNU Smalltalk Implementation**
+
+Polymorphism is the default: every operation is a message sent to a receiver, and the virtual machine looks up the method starting in the receiver’s class. The demo places `Ride`, `StandardRide`, and `PremiumRide` instances in an `OrderedCollection` and sends `fare` and `rideDetails` to each. The same source code invokes different method bodies depending on the object’s class. That is dynamic dispatch, the Smalltalk form of polymorphism.
+
+**Conclusion**
+
+C++ combines explicit access control, class-based inheritance, and virtual functions to enforce encapsulation and polymorphism. GNU Smalltalk achieves the same outcomes through private instance variables by convention, subclassing, and message-based dynamic binding. Both implementations satisfy the assignment’s requirement to use encapsulation (controlled ride lists), inheritance (standard and premium ride types), and polymorphism (uniform iteration over heterogeneous rides).
+
+**References**
 
 Goldberg, A., & Robson, D. (1983). *Smalltalk-80: The language and its implementation*. Addison-Wesley Professional.
 
 Stroustrup, B. (2013). *The C++ programming language* (4th ed.). Addison-Wesley Professional.
 
+Free Software Foundation. (n.d.). *GNU Smalltalk user manual*. https://www.gnu.org/software/smalltalk/manual/
+
 ---
 
-## Appendix: Screenshots (add before exporting to PDF or DOCX)
+**Appendix: Figures for Submission (screenshots)**
 
-Insert the following into this document in your word processor:
+Insert after the reference list or embed in the body if your instructor allows.
 
-1. **Figure 1.** C++ source: e.g. `Ride.hpp` and `main.cpp` (or your IDE showing the class hierarchy).
-2. **Figure 2.** C++ sample run: terminal after `make` and `./rideshare` (or a screenshot of `sample-output-cpp.txt` in the editor).
-3. **Figure 3.** Smalltalk source: `smalltalk/RideSharing.st` in the editor.
-4. **Figure 4.** Smalltalk sample run: terminal after `gst smalltalk/RideSharing.st` (or `sample-output-smalltalk.txt`).
+**Figure 1**  
+*C++ source code (e.g., class declarations in `Ride.hpp` or `main.cpp` showing the polymorphic container).*
 
-*Note:* For strict APA 7, use bold labels “Figure 1” through “Figure 4,” short descriptive titles, and optional notes if needed. The title page and heading styles should follow your instructor’s APA 7 checklist (student papers do not require a running head unless requested).
+**Figure 2**  
+*C++ sample output (terminal after `make` and `./rideshare` in `cpp/`).*
+
+**Figure 3**  
+*GNU Smalltalk source (`smalltalk/RideSharing.st`).*
+
+**Figure 4**  
+*GNU Smalltalk sample output (terminal after `gst smalltalk/RideSharing.st` from the repository root, or `gst ../smalltalk/RideSharing.st` from `cpp/`).*
+
+*Note.* Use your course’s figure format (bold “Figure *n*,” italic caption title, etc.) if it differs slightly from the above.

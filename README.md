@@ -28,7 +28,13 @@ Install [GNU Smalltalk](https://www.gnu.org/software/smalltalk/) (e.g. `brew ins
 gst smalltalk/RideSharing.st
 ```
 
-Run from the repository root, or pass the full path to `RideSharing.st`.
+Run from the **repository root** (not from `cpp/`). If your shell is already in `cpp/`, use:
+
+```bash
+gst ../smalltalk/RideSharing.st
+```
+
+Or pass the full path to `RideSharing.st`.
 
 ## Sample output (for screenshots)
 
